@@ -1,0 +1,15 @@
+# Python 3.10+ is required by the source code syntax.
+#
+# Python packages used by data processing, pre-training, and post-training.
+numpy==2.2.6
+scapy==2.6.1
+tqdm==4.67.1
+scikit-learn==1.7.2
+
+# External command-line tools are not installed by pip.
+# Install them with the system package manager when running the pcap pipeline:
+#   tshark
+#   tcpdump
+#   mono-runtime  # for running SplitCap.exe on Linux
+#
+# SplitCap.exe is expected to be provided separately.
