@@ -129,10 +129,8 @@ TCP filtering prefers `tcpdump`. Session splitting prefers
 `tshark`, but `tshark` splitting can be very slow for large pcap files.
 
 For Linux users running the official `SplitCap.exe`, install `mono-runtime`
-and set the SplitCap path explicitly in the splitting command, for example
-`SPLITTER=./SplitCap.exe` and `SPLITTER_RUNTIME=mono`. If `SPLITTER` is empty,
-the script attempts auto-detection from the repository root,
-`tools/bin/SplitCap.exe`, native `splitcap`, and then the `tshark` fallback.
+and set `SPLITTER=./SplitCap.exe` and `SPLITTER_RUNTIME=mono` in the splitting
+command above.
 
 ```bash
 python -m data_processing.filter_tcp_pcaps --help
