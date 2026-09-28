@@ -1,6 +1,5 @@
-# TLS-DualView
+# TLS-DualView: Protocol-Visible Byte and Record-Level Behavior Modeling for Versatile TLS Traffic Classification
 
-TLS-DualView: Protocol-Byte and Record-Behavior Modeling for Versatile TLS Traffic Classification.
 This repository contains the code for the paper accepted by IEEE Symposium on Security and Privacy 2027.
 
 Citation: TBD.
@@ -112,7 +111,9 @@ bash scripts/data_processing/filter_tcp_pcaps.sh
 INPUT_ROOT=outputs/repro/data_processing/tcp_only \
 OUTPUT_ROOT=outputs/repro/data_processing/tuple_split \
 WORKERS=8 \
-TOOL=auto \
+TOOL=splitcap \
+SPLITTER=./SplitCap.exe \
+SPLITTER_RUNTIME=mono \
 bash scripts/data_processing/split_pcaps_by_tuple.sh
 
 INPUT_ROOT=outputs/repro/data_processing/tuple_split \
@@ -127,9 +128,11 @@ TCP filtering prefers `tcpdump`. Session splitting prefers
 [SplitCap](https://www.netresec.com/?page=SplitCap). Both steps can fall back to
 `tshark`, but `tshark` splitting can be very slow for large pcap files.
 
-For Linux users running the official `SplitCap.exe`, install `mono-runtime` and
-place `SplitCap.exe` under the repository root or `tools/bin/SplitCap.exe` for
-auto-detection.
+For Linux users running the official `SplitCap.exe`, install `mono-runtime`
+and set the SplitCap path explicitly in the splitting command, for example
+`SPLITTER=./SplitCap.exe` and `SPLITTER_RUNTIME=mono`. If `SPLITTER` is empty,
+the script attempts auto-detection from the repository root,
+`tools/bin/SplitCap.exe`, native `splitcap`, and then the `tshark` fallback.
 
 ```bash
 python -m data_processing.filter_tcp_pcaps --help

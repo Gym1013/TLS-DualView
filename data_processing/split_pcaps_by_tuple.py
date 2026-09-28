@@ -47,12 +47,21 @@ def parse_args() -> argparse.Namespace:
         help="Splitting tool. auto prefers SplitCap and falls back to tshark. Default: auto.",
     )
     parser.add_argument(
+        "--splitter",
+        default="",
+        help="Optional SplitCap executable path. Empty means auto-detect.",
+    )
+    parser.add_argument(
+        "--splitter-runtime",
+        default="",
+        help="Optional runtime for the splitter, for example mono when running SplitCap.exe on Linux.",
+    )
+    parser.add_argument(
         "--workers",
         type=int,
         default=0,
         help="Parallel source-pcap worker count. Default 0 chooses from CPU count and file count.",
     )
-    parser.add_argument("--timeout", type=int, default=0, help="Per-pcap timeout seconds. Default 0 disables timeout.")
     parser.add_argument(
         "--overwrite",
         action="store_true",
@@ -92,7 +101,12 @@ def running_on_windows() -> bool:
     return os.name == "nt"
 
 
-def resolve_splitcap_backend() -> tuple[str, str]:
+def resolve_splitcap_backend(splitter_path: str = "", splitter_runtime: str = "") -> tuple[str, str]:
+    if splitter_path:
+        splitter = resolve_executable(splitter_path)
+        runtime = resolve_tool(splitter_runtime, "splitter runtime") if splitter_runtime else ""
+        return splitter, runtime
+
     native_candidate = REPO_ROOT / "tools" / "bin" / "splitcap"
     if native_candidate.is_file() and os.access(native_candidate, os.X_OK):
         return str(native_candidate.resolve()), ""
@@ -110,7 +124,7 @@ def resolve_splitcap_backend() -> tuple[str, str]:
     if exe_candidate is not None:
         if running_on_windows():
             return str(exe_candidate.resolve()), ""
-        mono = shutil.which("mono")
+        mono = shutil.which(splitter_runtime or "mono")
         if mono:
             return str(exe_candidate.resolve()), mono
         raise FileNotFoundError(
@@ -121,15 +135,15 @@ def resolve_splitcap_backend() -> tuple[str, str]:
     raise FileNotFoundError("No SplitCap-compatible executable found.")
 
 
-def resolve_split_backend(tool: str) -> tuple[str, str, str, str]:
+def resolve_split_backend(tool: str, splitter_path: str = "", splitter_runtime: str = "") -> tuple[str, str, str, str]:
     if tool == "splitcap":
-        splitter, runtime = resolve_splitcap_backend()
+        splitter, runtime = resolve_splitcap_backend(splitter_path, splitter_runtime)
         return "splitcap", splitter, runtime, ""
     if tool == "tshark":
         return "tshark", "", "", resolve_tool(DEFAULT_TSHARK, "tshark")
 
     try:
-        splitter, runtime = resolve_splitcap_backend()
+        splitter, runtime = resolve_splitcap_backend(splitter_path, splitter_runtime)
         return "splitcap", splitter, runtime, ""
     except FileNotFoundError as splitcap_error:
         try:
@@ -451,11 +465,10 @@ def main() -> int:
     if args.workers < 0:
         print("error: --workers must be >= 0", file=sys.stderr)
         return 2
-    if args.timeout < 0:
-        print("error: --timeout must be >= 0", file=sys.stderr)
-        return 2
+    timeout = 0
+
     try:
-        backend, splitter, splitter_runtime, tshark = resolve_split_backend(args.tool)
+        backend, splitter, splitter_runtime, tshark = resolve_split_backend(args.tool, args.splitter, args.splitter_runtime)
     except FileNotFoundError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -499,7 +512,7 @@ def main() -> int:
                     input_root,
                     output_root,
                     pcap,
-                    args.timeout,
+                    timeout,
                     args.overwrite,
                     suffixes,
                 ): pcap
@@ -513,7 +526,7 @@ def main() -> int:
                     input_root,
                     output_root,
                     pcap,
-                    args.timeout,
+                    timeout,
                     args.overwrite,
                     suffixes,
                 ): pcap
