@@ -214,7 +214,7 @@ python -m post_training.run_experiment --help
 ## Pre-Training
 
 Pre-training is not required for ordinary supervised reproduction. We provide
-pre-trained parameters: TBD.
+pre-trained parameters: [Huggingface](https://huggingface.co/ZeusLoveShy/TLS-DualView-RecordBERT).
 
 First prepare rolling pre-training data:
 
