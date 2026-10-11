@@ -49,8 +49,7 @@ Scripts under `scripts/` set `PYTHONPATH` automatically.
 ## Data Layout
 
 For supervised experiments, the feature extractor expects TLS-only pcap files
-that have already been split by five-tuple sessions. Example datasets include
-[CSTNET-TLS1.3](https://github.com/linwhitehat/ET-BERT/issues/138), and
+that have already been split by five-tuple sessions. Example datasets such as
 [CipherSpectrum](https://cgi.cse.unsw.edu.au/~cspectrum/).
 
 For the data preprocessing pipeline, the input dataset should be organized as:
