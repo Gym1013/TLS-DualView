@@ -2,7 +2,23 @@
 
 This repository contains the code for the paper accepted by IEEE Symposium on Security and Privacy 2027.
 
-Citation: TBD.
+Citation: 
+```
+@INPROCEEDINGS {,
+author = { Gu, Yunming and Lin, Xiang and Li, Jianhua },
+booktitle = { 2027 IEEE Symposium on Security and Privacy (SP) },
+title = {{ TLS-DualView: Protocol-Visible Byte and Record-Level Behavior Modeling for Versatile TLS Traffic Classification }},
+year = {2027},
+volume = {},
+ISSN = {2375-1207},
+pages = {1667-1684},
+keywords = {encrypted traffic analysis;tls},
+doi = {10.1109/SP68766.2027.00088},
+url = {https://doi.ieeecomputersociety.org/10.1109/SP68766.2027.00088},
+publisher = {IEEE Computer Society},
+address = {Los Alamitos, CA, USA},
+month =May}
+```
 
 ## Repository Structure
 
